@@ -332,3 +332,18 @@ The annotated image is saved under `outputs/predictions/`. The current predictio
 <sub>Phase 02: Building the interactive inspection application.</sub>
 
 </div>
+
+
+## Evaluation and Threshold Notes
+
+The committed baseline uses a low prediction confidence threshold (`0.10`) in the prediction script. Treat this as an exploratory visualization setting, not a validated production threshold. Changing the confidence threshold changes the precision/recall trade-off and should be evaluated on a validation split before any final test-set comparison.
+
+For follow-up experiments:
+
+- Keep the test split untouched while selecting model settings and confidence thresholds.
+- Record the model checkpoint, dataset split, image size, confidence threshold and evaluation command for each run.
+- Compare precision, recall, mAP@50 and mAP@50–95 together; do not rely on a single metric.
+- Inspect per-class results and confusion patterns to identify defects that are frequently missed or confused.
+- Preserve the baseline metrics as a reference when testing later model or data changes.
+
+The current five-epoch baseline is an initial experiment. Further training or threshold tuning should be reported as a new experiment with its own configuration and results, not retroactively mixed with the baseline.
