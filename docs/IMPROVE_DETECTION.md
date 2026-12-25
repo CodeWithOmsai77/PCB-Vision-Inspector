@@ -1,4 +1,4 @@
-# Phase 02 — Improve PCB defect detection (experimental)
+# Detection Improvement Experiments (post-baseline)
 
 ## Objective
 
