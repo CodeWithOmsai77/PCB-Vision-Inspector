@@ -113,6 +113,8 @@ These checks validate dataset structure and annotation geometry. They do not est
 
 The five-epoch run is an initial baseline used to establish a measurable starting point. It is not an extensively tuned training run.
 
+**Improving detection:** [Longer-training experiments, dataset-leakage checks, and evaluation steps](docs/IMPROVE_DETECTION.md). The Phase 01 results below remain the measured baseline.
+
 ## 📊 Baseline Results
 
 The trained checkpoint was evaluated on the held-out **test split: 366 images and 1,307 annotated defect instances**.
