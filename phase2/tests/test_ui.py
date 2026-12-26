@@ -81,6 +81,7 @@ def test_inspection_ui(monkeypatch, tmp_path):
         assert page.locator("#board-image").evaluate(
             "(e) => e.getBoundingClientRect().width"
         ) > 400, "Viewer fails to scale small PCB images to available space."
+        assert page.locator(".region-label").first.bounding_box()["width"] < page.locator("#board-image").bounding_box()["width"], "Overlay text overflows image."
         page.locator("#confidence").evaluate(
             "(e) => { e.value='10'; e.dispatchEvent(new Event('input', {bubbles:true})); }"
         )

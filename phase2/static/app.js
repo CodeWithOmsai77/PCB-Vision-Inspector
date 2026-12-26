@@ -228,15 +228,18 @@ function fitImageToStage() {
   els.surface.style.width = displayW + "px";
 }
 
-window.addEventListener("resize", fitImageToStage);
+window.addEventListener("resize", () => { fitImageToStage(); renderResults(); });
+document.addEventListener("fullscreenchange", () => { fitImageToStage(); renderResults(); });
 
 function drawBoxes(detections) {
   els.overlay.replaceChildren();
   els.overlay.setAttribute("viewBox", "0 0 " + analysis.width + " " + analysis.height);
   els.overlay.setAttribute("preserveAspectRatio", "none");
   const size = Math.min(analysis.width, analysis.height);
-  const fontsize = Math.min(40, Math.max(11, Math.round(size / 30)));
-  const boxHeight = Math.round(fontsize * 1.65);
+  // Keep text about 13 screen pixels regardless of input resolution.
+  const displayedWidth = els.surface.getBoundingClientRect().width || analysis.width;
+  const fontsize = Math.max(1.5, Math.round(13 * analysis.width / displayedWidth * 10) / 10);
+  const boxHeight = fontsize * 1.65;
   const minX = (n) => Math.max(0, Math.min(n, analysis.width));
 
   for (const detection of detections) {
@@ -251,13 +254,13 @@ function drawBoxes(detections) {
       stroke: color
     });
     const labelText = detection.label + "  " + Math.round(detection.confidence * 100) + "%";
-    const labelWidth = Math.min(analysis.width, Math.round(labelText.length * fontsize * 0.58 + 20));
+    const labelWidth = Math.min(analysis.width, Math.round(labelText.length * fontsize * 0.58 + fontsize * 1.1));
     const lx = minX(Math.min(x1, analysis.width - labelWidth));
     const ly = Math.max(0, y1 - boxHeight);
-    const back = svgElement("rect", {x: lx, y: ly, width: labelWidth, height: boxHeight, rx: 4, fill: color});
+    const back = svgElement("rect", {x: lx, y: ly, width: labelWidth, height: boxHeight, rx: fontsize * 0.2, fill: color});
     const text = svgElement("text", {
-      x: lx + 10,
-      y: ly + Math.round(boxHeight * 0.67),
+      x: lx + fontsize * 0.55,
+      y: ly + boxHeight * 0.67,
       "class": "region-label",
       "font-size": fontsize,
       fill: "#fff"
@@ -424,6 +427,7 @@ els.zoom.addEventListener("click", () => {
   els.zoom.textContent = zoomed ? "Zoom 1.7×" : "Zoom 1×";
   els.zoom.setAttribute("aria-pressed", String(zoomed));
   fitImageToStage();
+  renderResults();
 });
 els.fullscreen.addEventListener("click", async () => {
   try {
