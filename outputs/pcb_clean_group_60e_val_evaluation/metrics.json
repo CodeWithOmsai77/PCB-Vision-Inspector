@@ -1,0 +1,48 @@
+{
+  "checkpoint": "D:\\Programming Languages\\PYTHON\\PCB Vision Inspector\\outputs\\pcb_clean_group_60e\\weights\\best.pt",
+  "dataset": "D:\\Programming Languages\\PYTHON\\Datasets for ML\\PKU-Market-PCB(Data enhanced version)_clean_group_split\\data.yaml",
+  "split": "val",
+  "imgsz": 640,
+  "precision": 0.9492878100787241,
+  "recall": 0.86066599788767,
+  "map50": 0.9209022467496513,
+  "map50_95": 0.4833931794794326,
+  "per_class": {
+    "Missing hole": {
+      "precision": 0.9986232790637687,
+      "recall": 1.0,
+      "map50": 0.995,
+      "map50_95": 0.6305527151117605
+    },
+    "Mouse bite": {
+      "precision": 0.9217736849141877,
+      "recall": 0.8172043010752689,
+      "map50": 0.8915413741990899,
+      "map50_95": 0.45834968148240807
+    },
+    "Open circuit": {
+      "precision": 0.9145879757084179,
+      "recall": 0.842204389494882,
+      "map50": 0.9223500828872897,
+      "map50_95": 0.4506832200410389
+    },
+    "Short": {
+      "precision": 0.9578397732705317,
+      "recall": 0.9111111111111111,
+      "map50": 0.9691411126464309,
+      "map50_95": 0.5120100653744203
+    },
+    "Spur": {
+      "precision": 0.9602138214169583,
+      "recall": 0.7870245727415317,
+      "map50": 0.8356679414343211,
+      "map50_95": 0.4309976986357295
+    },
+    "Spurious copper": {
+      "precision": 0.9426883260984802,
+      "recall": 0.8064516129032258,
+      "map50": 0.9117129693307758,
+      "map50_95": 0.41776569623123877
+    }
+  }
+}

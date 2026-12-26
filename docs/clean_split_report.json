@@ -1,0 +1,28 @@
+{
+  "source": "D:\\Programming Languages\\PYTHON\\Datasets for ML\\PKU-Market-PCB(Data enhanced version)",
+  "output": "D:\\Programming Languages\\PYTHON\\Datasets for ML\\PKU-Market-PCB(Data enhanced version)_clean_group_split",
+  "seed": 42,
+  "root_training_images": 2772,
+  "nested_training_images_ignored": 1333,
+  "filename_families": 693,
+  "merged_independent_units": 693,
+  "exact_duplicate_hashes_across_families": 0,
+  "source_families_per_split": {
+    "train": 483,
+    "valid": 126,
+    "test": 84
+  },
+  "copied_images_per_split": {
+    "test": 84,
+    "train": 1932,
+    "valid": 126
+  },
+  "filename_family_overlap": 0,
+  "notes": [
+    "Original dataset not modified.",
+    "Existing valid/test images excluded due to known family leakage.",
+    "Validation and test contain only unsuffixed originals from root train/images.",
+    "Same physical board under different names/photographs may still overlap; manually audit.",
+    "Retraining on the new split is required; existing checkpoints saw all these source images."
+  ]
+}
