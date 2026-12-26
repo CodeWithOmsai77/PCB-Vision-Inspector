@@ -31,7 +31,7 @@ jobs:
           python-version: "3.11"
       - name: Build static website
         env:
-          PCB_API_BASE_URL: ${{ vars.PCB_API_BASE_URL }}
+          PCB_API_BASE_URL: ${{ vars.PCB_API_BASE_URL || 'https://omsai.tail55d6e2.ts.net' }}
         run: python deployment/pages/build.py
       - name: Set up GitHub Pages
         uses: actions/configure-pages@v5
