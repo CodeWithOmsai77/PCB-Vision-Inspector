@@ -60,11 +60,19 @@ phase2/
 
 ## Checks
 
-Run backend tests:
+Run backend API tests (no browser required):
 
 ```powershell
 python -m pip install pytest httpx
-python -m pytest phase2/tests -q
+python -m pytest phase2/tests/test_api.py -q
+```
+
+To run the full Chromium UI suite as well:
+
+```powershell
+python -m pip install playwright
+python -m playwright install chromium
+python -m pytest phase2/tests/test_ui.py -q
 ```
 
 Run JavaScript syntax check when Node is installed:
