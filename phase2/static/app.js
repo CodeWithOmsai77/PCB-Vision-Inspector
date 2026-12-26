@@ -377,6 +377,8 @@ els.analyze.addEventListener("click", async () => {
     analysis = result;
     selectedId = null;
     els.image.src = result.preview;
+    await els.image.decode();
+    if (currentSequence !== requestSequence || fileAtStart !== currentFile) return;
     els.empty.hidden = true;
     els.loading.hidden = true;
     els.imageContent.hidden = false;

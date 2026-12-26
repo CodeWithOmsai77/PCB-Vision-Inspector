@@ -16,7 +16,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, Response, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 LOGGER = logging.getLogger(__name__)
@@ -91,6 +91,11 @@ def javascript():
 @app.get("/favicon.svg")
 def favicon():
     return FileResponse(FRONTEND / "favicon.svg", media_type="image/svg+xml")
+
+
+@app.get("/favicon.ico")
+def legacy_favicon():
+    return RedirectResponse(url="/favicon.svg", status_code=307)
 
 
 @app.get("/api/health")
