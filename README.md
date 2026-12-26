@@ -3,7 +3,7 @@
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:052E2B,45:047857,100:34D399&height=210&section=header&text=PCB%20Vision%20Inspector&fontSize=42&fontColor=FFFFFF&fontAlignY=36&desc=AI-Powered%20PCB%20Defect%20Detection&descAlignY=60&descSize=18" width="100%" alt="PCB Vision Inspector — AI-powered PCB defect detection" />
 
 <p>
-  <img src="https://img.shields.io/badge/Phase-01%20Baseline%20Complete-059669?style=for-the-badge" alt="Phase 01 baseline complete" />
+  <img src="https://img.shields.io/badge/Phase-01%20Evaluation%20Complete-059669?style=for-the-badge" alt="Phase 01 evaluation complete" />
   <img src="https://img.shields.io/badge/Model-YOLO11n-0F766E?style=for-the-badge" alt="YOLO11n" />
   <img src="https://img.shields.io/badge/Framework-PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch" />
   <img src="https://img.shields.io/badge/Language-Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
@@ -14,7 +14,7 @@
 
 An experimental computer-vision system that detects and localizes six categories of printed circuit board defects using a YOLO11n object-detection model.
 
-[Dataset](#-dataset--preparation) · [Results](#-baseline-results) · [Predictions](#-prediction-showcase) · [Setup](#-getting-started) · [Roadmap](#-whats-next)
+[Dataset](#-dataset--preparation) · [Final Results](#-clean-split-results) · [Baseline](#-baseline-results) · [Predictions](#-prediction-showcase) · [Setup](#-getting-started) · [Roadmap](#-whats-next)
 
 </div>
 
@@ -37,10 +37,10 @@ A solder bridge, a broken trace, or a missing hole can compromise a printed circ
 1. **Input data** — PCB images and YOLO-format bounding-box annotations.
 2. **Validation** — checks image/label pairing, annotation format, class IDs, normalized coordinates, and box geometry.
 3. **Training** — fine-tunes a pretrained YOLO11n model on the training split.
-4. **Evaluation** — measures performance on the separate test split.
+4. **Evaluation** — selects a checkpoint on the validation split and measures final performance on the separately allocated test split.
 5. **Prediction** — draws predicted defect boxes and reports confidence scores.
 
-> **Current status — Phase 01:** Dataset validation, baseline training, test-set evaluation, and prediction visualization are completed. The interactive inspection application is planned for Phase 02. This is an experimental baseline, not a production-ready inspection system.
+> **Current status — Phase 01 evaluation complete:** After identifying leakage in the original split, YOLO11n was retrained using a source-filename-family-separated dataset. **Clean-split final test: 89.25% mAP@50, 93.04% precision, 82.50% recall.** Phase 02 is an interactive inspection application. The model is experimental, not production-certified.
 
 ## 🧩 Defects the model targets
 
@@ -57,29 +57,30 @@ The model uses six defect classes from the PKU-Market-PCB dataset.
 
 ## 📦 Dataset & Preparation
 
-**Dataset:** PKU-Market-PCB (Data enhanced version)  
-**Annotation format:** YOLO object detection  
-**Total images:** 3,504  
-**Valid annotations:** 14,426
+**Dataset:** PKU-Market-PCB (Data enhanced version) · **Annotation:** YOLO-format object detection · **Classes:** 6
 
-| Split | Images | Purpose |
-|---|---:|---|
-| Training | 2,772 | Model learning |
-| Validation | 366 | Training-time validation |
-| Test | 366 | Independent final evaluation |
-| **Total** | **3,504** | |
+### Current experiment: cleaned, source-family-separated data
 
-The dataset validator checks:
-- Matching image and label filenames.
-- Image file readability.
-- Five-value YOLO annotation rows.
-- Numeric and finite coordinate values.
-- Valid class IDs (0–5).
-- Normalized coordinates within the 0–1 range.
-- Positive bounding-box width and height.
-- Bounding boxes that remain within image boundaries.
+Audit findings: the original validation and test sets contained augmented versions of source images also present in training. In addition, `train/images/train1/` held **1,333 byte-identical duplicates** of main training images, without labels in their expected nested locations. The cleaned experiment excluded this folder and created new splits from the **2,772 root training images**, assigning each filename family to exactly one split.
 
-These checks validate dataset structure and annotation geometry. They do not establish that every annotation is semantically correct.
+| Split | Source-image families | Images | Role |
+|---|---:|---:|---|
+| Training | **483** | **1,932** | Model fitting; includes augmented variants |
+| Validation | **126** | **126** | Model selection |
+| Test | **84** | **84** | Final held-out evaluation |
+| **Total** | **693** | **2,142** | |
+
+**Split checks:** zero cross-split filename-family overlaps and zero exact-image hash collisions across distinct filename families in the input audit. Validation/test use unsuffixed original images only; all related augmented variants stay in training if their source family is assigned there. The original dataset was not altered.
+
+**Limitation:** The split has not been verified at *physical PCB design / manufacturing-board identity* level. Differently named photographs might still depict the same board design. The test set contains only 84 images; results may not generalize to new PCB sources.
+
+[Read split report](docs/clean_split_report.json).
+
+### Historical original data
+
+The initial dataset validator counted **3,504 top-level images** (2,772 training / 366 validation / 366 test) and **14,426 annotations**. The original test split was subsequently found to contain related source-image families across partitions, so its test results below are historical and **not independently reliable**.
+
+Structural annotation checks cover readable images, image-label matching, five-value YOLO rows, finite normalized coordinates, class IDs 0–5, positive box sizes and box boundaries. Such checks do not verify semantic label correctness.
 
 ### Dataset class examples
 
@@ -100,24 +101,89 @@ These checks validate dataset structure and annotation geometry. They do not est
 
 ## 🧠 Model & Training Configuration
 
-| Parameter | Configuration |
-|---|---|
-| Detection model | YOLO11n (pretrained checkpoint) |
-| Deep-learning framework | PyTorch |
-| Model library | Ultralytics |
-| Epochs | 5 |
-| Input image size | 640 × 640 |
-| Batch size | 4 |
-| Data-loader workers | 0 |
-| Compute | NVIDIA RTX 3050 GPU when CUDA is available; CPU fallback |
+| Parameter | Clean-split experiment (current) | Historical baseline |
+|---|---|---|
+| Model | Pretrained YOLO11n | Pretrained YOLO11n |
+| Epochs | **60 completed** | 5 |
+| Image size | 640 × 640 | 640 × 640 |
+| Batch size | 4 initially, **8 after resume** | 4 |
+| Data loading | **2 workers + disk cache** after resume | 0 workers |
+| GPU | NVIDIA RTX 3050 Laptop GPU (4 GB) | NVIDIA RTX 3050 |
+| Dataset | Clean group-separated split | Original overlapping split |
+| Saved weights | `outputs/pcb_clean_group_60e/weights/best.pt` (local only) | `outputs/pcb_baseline/weights/best.pt` (local only) |
 
-The five-epoch run is an initial baseline used to establish a measurable starting point. It is not an extensively tuned training run.
+The new experiment resumed from a checkpoint with batch 8, 2 workers, disk caching and mixed precision. See [actual training configuration](outputs/pcb_clean_group_60e/args.yaml) and [60-epoch history](outputs/pcb_clean_group_60e/results.csv).
 
-**Improving detection:** [Longer-training experiments, dataset-leakage checks, and evaluation steps](docs/IMPROVE_DETECTION.md). The Phase 01 results below remain the measured baseline.
+**Model files (`*.pt`) are intentionally not stored in GitHub.** The checked-in `src/predict.py` still references the historical baseline checkpoint; change its `model_path` to the clean-split checkpoint for new predictions.
+
+[Training and evaluation workflow](docs/IMPROVE_DETECTION.md).
+
+## 📊 Clean-Split Results
+
+### Final test — 84 images and 341 annotated defect instances
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center"><h2>93.04%</h2><sub>PRECISION</sub></td>
+      <td align="center"><h2>82.50%</h2><sub>RECALL</sub></td>
+      <td align="center"><h2>89.25%</h2><sub>mAP@50</sub></td>
+      <td align="center"><h2>44.82%</h2><sub>mAP@50–95</sub></td>
+    </tr>
+  </table>
+</div>
+
+**These are object-detection metrics, not classification accuracy.** mAP@50 is mean average precision at IoU 0.50; mAP@50–95 averages over stricter IoU thresholds.
+
+### Validation vs. final test
+
+| Metric | Validation: 126 images / 550 defects | Test: 84 images / 341 defects |
+|---|---:|---:|
+| Precision | **94.93%** | **93.04%** |
+| Recall | **86.07%** | **82.50%** |
+| mAP@50 | **92.09%** | **89.25%** |
+| mAP@50–95 | **48.34%** | **44.82%** |
+
+### Per-class final test metrics
+
+| Defect class | Precision | Recall | mAP@50 | mAP@50–95 |
+|---|---:|---:|---:|---:|
+| Missing hole | 97.73% | 100.00% | 99.25% | 57.19% |
+| Mouse bite | 92.17% | 78.57% | 87.21% | 43.59% |
+| Open circuit | 88.78% | 80.36% | 87.73% | 44.32% |
+| Short | 97.09% | 92.73% | 96.01% | 43.26% |
+| Spur | 93.24% | 73.88% | 85.66% | 41.05% |
+| Spurious copper | 89.23% | 69.49% | 79.66% | 39.50% |
+
+**Remaining weaknesses:** spurious copper recall **69.49%** and spur recall **73.88%**. Stricter box localization is also less reliable than mAP@50 alone suggests.
+
+### Training history
+
+<div align="center">
+  <img src="outputs/pcb_clean_group_60e/results.png" width="88%" alt="Clean-split YOLO11n training progress over 60 epochs" />
+</div>
+
+### Final test diagnostics
+
+<table>
+  <tr>
+    <td align="center"><b>Confusion matrix</b><br/><img src="outputs/pcb_clean_group_60e_test_evaluation/confusion_matrix.png" width="100%" alt="Clean-split final test confusion matrix" /></td>
+    <td align="center"><b>Normalized confusion matrix</b><br/><img src="outputs/pcb_clean_group_60e_test_evaluation/confusion_matrix_normalized.png" width="100%" alt="Normalized clean-split test confusion matrix" /></td>
+  </tr>
+</table>
+
+<div align="center">
+  <b>Precision–recall curve</b><br/>
+  <img src="outputs/pcb_clean_group_60e_test_evaluation/BoxPR_curve.png" width="78%" alt="Clean-split final test precision–recall curve" />
+</div>
+
+[Test metrics JSON](outputs/pcb_clean_group_60e_test_evaluation/metrics.json) · [Validation metrics JSON](outputs/pcb_clean_group_60e_val_evaluation/metrics.json) · [Precision curve](outputs/pcb_clean_group_60e_test_evaluation/BoxP_curve.png) · [Recall curve](outputs/pcb_clean_group_60e_test_evaluation/BoxR_curve.png) · [F1 curve](outputs/pcb_clean_group_60e_test_evaluation/BoxF1_curve.png)
+
+**Interpretation:** The detected filename-family leakage was removed before retraining, but design-level identity across different filenames has not been audited. Do not compare this test score directly to the historical baseline's test score: they use different splits and the historical test split was affected by leakage.
 
 ## 📊 Baseline Results
 
-The trained checkpoint was evaluated on the held-out **test split: 366 images and 1,307 annotated defect instances**.
+The historical five-epoch checkpoint was measured on the **original test split: 366 images and 1,307 annotated defects**. Source-image-family leakage was found afterward; these results are retained for historical transparency and are **not an independently valid test benchmark**.
 
 <div align="center">
   <table>
@@ -137,7 +203,7 @@ The trained checkpoint was evaluated on the held-out **test split: 366 images an
 | mAP@50 | **62.16%** | Mean average precision at IoU 0.50 |
 | mAP@50–95 | **29.41%** | Mean average precision across IoU thresholds 0.50–0.95 |
 
-**What these results indicate:** the baseline can identify useful defect patterns, but recall and stricter localization performance need improvement. The metrics are specific to this five-epoch experiment and test split; they are not a guarantee of performance on arbitrary PCB photographs.
+**Historical result only:** The original split and the cleaned split differ, so these values do not support a direct before/after performance comparison.
 
 ### Training progress
 
@@ -145,7 +211,7 @@ The trained checkpoint was evaluated on the held-out **test split: 366 images an
   <img src="outputs/pcb_baseline/results.png" width="88%" alt="YOLO11n baseline training and validation metrics over five epochs" />
 </div>
 
-### Test-set evaluation
+### Original test-split diagnostics
 
 <table>
   <tr>
@@ -186,125 +252,119 @@ The following are saved model prediction outputs from the Phase 01 experiments. 
 
 ```text
 PCB-Vision-Inspector/
-│
 ├── src/
 │   ├── check_dataset.py
+│   ├── check_split_leakage.py
 │   ├── select_dataset_samples.py
 │   ├── train.py
+│   ├── train_improved.py
 │   ├── evaluate.py
+│   ├── evaluate_experiment.py
 │   └── predict.py
-│
-├── sample_images/                 # Input images for prediction
-│
+├── docs/
+│   ├── IMPROVE_DETECTION.md
+│   └── clean_split_report.json
+├── sample_images/
 ├── outputs/
-│   ├── dataset_samples/            # Examples from six dataset classes
-│   ├── pcb_baseline/               # Training curves and validation outputs
-│   ├── test_evaluation/            # Held-out test metrics and plots
-│   └── predictions/                # Annotated prediction examples
-│
-├── data.yaml                       # YOLO dataset configuration
+│   ├── pcb_baseline/                           # Historical experiment
+│   ├── test_evaluation/                        # Historical test results
+│   ├── pcb_improved_60e/                       # Earlier overlapping-split run
+│   ├── pcb_improved_60e_val_evaluation/
+│   ├── pcb_clean_group_60e/                    # Current training metrics
+│   ├── pcb_clean_group_60e_val_evaluation/
+│   ├── pcb_clean_group_60e_test_evaluation/
+│   ├── dataset_samples/
+│   └── predictions/
+├── data.yaml                                    # Author-specific original dataset path
 ├── .gitignore
 ├── LICENSE
 └── README.md
 ```
 
-The full dataset and model checkpoint weights (`.pt`) are intentionally excluded from this repository.
+Datasets, clean-split images, model weights (`*.pt`), and the local clean split builder/manifest are not committed. The repository contains code, experiment summaries, metrics and plots, but not a ready-to-run trained model.
 
 ## 🚀 Getting Started
 
-### 1. Clone the repository
+### 1. Clone and install
 
 ```powershell
 git clone https://github.com/CodeWithOmsai77/PCB-Vision-Inspector.git
 cd PCB-Vision-Inspector
-```
-
-### 2. Create a virtual environment
-
-```powershell
 python -m venv .venv
-.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 ```
 
-### 3. Install dependencies
-
-Install a PyTorch build compatible with your operating system and CUDA setup using the [official PyTorch installation selector](https://pytorch.org/get-started/locally/). Then install the project packages:
+Install a compatible CUDA/PyTorch build from the [official PyTorch selector](https://pytorch.org/get-started/locally/), then:
 
 ```powershell
-python -m pip install ultralytics pillow
+python -m pip install ultralytics pillow pyyaml
 ```
 
-### 4. Download and configure the dataset
+### 2. Prepare dataset
 
-Download and extract the PKU-Market-PCB dataset separately. Arrange it as follows:
+Download PKU-Market-PCB source data and construct a **source-family-separated** dataset with matching YOLO labels. Do **not** reuse the original leaking train/validation/test allocation. Expected layout:
 
 ```text
-PKU-Market-PCB/
-├── train/
-│   ├── images/
-│   └── labels/
-├── valid/
-│   ├── images/
-│   └── labels/
-└── test/
-    ├── images/
-    └── labels/
+PKU-Market-PCB-clean/
+├── train/images/    train/labels/
+├── valid/images/    valid/labels/
+├── test/images/     test/labels/
+└── data.yaml
 ```
 
-Edit the `path` entry in `data.yaml` to point to your local dataset root. The split entries (`train/images`, `valid/images`, and `test/images`) are relative to that root.
+Refer to the [split report](docs/clean_split_report.json) for the published allocation counts and seed. **The local splitting script and exact split manifest are not yet published**, so this repository alone cannot reproduce the exact split. Audit potential design-level near-duplicates separately.
 
-**Important:** `src/check_dataset.py` and `src/select_dataset_samples.py` also contain a local `DATASET_PATH` setting. Update it before running either script on another machine.
+The top-level `data.yaml` currently contains a local Windows path for the *original* dataset. For the current experiment, **always pass your cleaned dataset configuration via `--data`**. Older helpers `src/check_dataset.py` and `src/select_dataset_samples.py` also have machine-specific dataset paths.
 
-### 5. Validate the dataset
+### 3. Train the cleaned model
 
 ```powershell
-python src/check_dataset.py
+python src/train_improved.py --data "D:\path\to\PKU-Market-PCB-clean\data.yaml" --epochs 60 --patience 20 --imgsz 640 --batch 4 --name pcb_clean_group_60e
 ```
 
-### 6. Train the baseline model
+The recorded experiment started at batch 4 and was **resumed** with batch 8, 2 data-loader workers and disk caching. See [`args.yaml`](outputs/pcb_clean_group_60e/args.yaml).
+
+### 4. Evaluate the selected checkpoint
 
 ```powershell
-python src/train.py
+python src/evaluate_experiment.py --weights outputs/pcb_clean_group_60e/weights/best.pt --data "D:\path\to\PKU-Market-PCB-clean\data.yaml" --split val --imgsz 640 --batch 8
+python src/evaluate_experiment.py --weights outputs/pcb_clean_group_60e/weights/best.pt --data "D:\path\to\PKU-Market-PCB-clean\data.yaml" --split test --imgsz 640 --batch 8
 ```
 
-The script loads the pretrained `yolo11n.pt` checkpoint. Ultralytics can download it when it is not already available. Training artifacts and the `best.pt` checkpoint are written to `outputs/pcb_baseline/`.
+Keep the test split out of checkpoint and threshold selection. The evaluation script saves `metrics.json` and diagnostic plots in `outputs/`.
 
-### 7. Evaluate the held-out test split
+### 5. Run a prediction
 
-```powershell
-python src/evaluate.py
-```
-
-The evaluation script loads `outputs/pcb_baseline/weights/best.pt`, evaluates the test split, prints precision, recall, mAP@50 and mAP@50–95, and saves plots in `outputs/test_evaluation/`.
-
-### 8. Run prediction
-
-Open `src/predict.py` and set `image_path` to an existing image in `sample_images/`. The currently committed script contains a default sample filename that may need to be changed to match the files in that folder.
+The committed `src/predict.py` currently loads the old baseline. Set `model_path` to `ROOT / "outputs" / "pcb_clean_group_60e" / "weights" / "best.pt"` and set `image_path` to an existing sample, then:
 
 ```powershell
 python src/predict.py
 ```
 
-The annotated image is saved under `outputs/predictions/`. The current prediction confidence threshold is `0.10`.
+The sample confidence threshold (`0.10`) is exploratory, not production validated.
 
 ## 🛣️ What's Next
 
-### Phase 01 — Baseline model <sub>Completed</sub>
+### Phase 01 — Dataset audit, training and test evaluation <sub>Completed</sub>
 
-- [x] Dataset preparation and structural annotation validation
-- [x] YOLO11n baseline training
-- [x] Independent test-set evaluation
-- [x] Prediction visualization for PCB defect examples
+- [x] Validate six-class YOLO annotations and create sample predictions
+- [x] Train and document the original five-epoch baseline
+- [x] Identify cross-split filename-family leakage and 1,333 exact nested duplicates
+- [x] Create a clean split across 693 filename families without altering the original dataset
+- [x] Retrain YOLO11n for 60 epochs on the clean split
+- [x] Evaluate validation (126 images) and final test (84 images)
+- [ ] Audit cross-filename overlap between photos of the same physical PCB design
+- [ ] Publish split-generation script and exact file manifest for full reproducibility
 
-### Phase 02 — Inspection application <sub>Planned</sub>
+### Phase 02 — PCB inspection application <sub>Planned</sub>
 
-- [ ] Build an interactive Streamlit dashboard
-- [ ] Add single-image PCB inspection
-- [ ] Add batch inspection
-- [ ] Store inspection history and analytics
-- [ ] Generate downloadable PDF inspection reports
-- [ ] Improve recall and reduce false positives through further training and evaluation
+- [ ] Build an interactive Streamlit web interface
+- [ ] Upload PCB images and display predicted bounding boxes, defect classes and confidences
+- [ ] Add confidence adjustment and annotated-image download
+- [ ] Add batch inspection and inspection history
+- [ ] Generate downloadable inspection reports
+- [ ] Validate the detector on additional independently sourced PCB photographs
 
 ## 🧰 Tech Stack
 
@@ -338,14 +398,9 @@ The annotated image is saved under `outputs/predictions/`. The current predictio
 
 ## Evaluation and Threshold Notes
 
-The committed baseline uses a low prediction confidence threshold (`0.10`) in the prediction script. Treat this as an exploratory visualization setting, not a validated production threshold. Changing the confidence threshold changes the precision/recall trade-off and should be evaluated on a validation split before any final test-set comparison.
+The checked-in `src/predict.py` uses a confidence threshold of `0.10` for visualization, not a validated production operating point. Choose deployment thresholds using validation data and the precision/recall trade-off; do not tune on test data.
 
-For follow-up experiments:
-
-- Keep the test split untouched while selecting model settings and confidence thresholds.
-- Record the model checkpoint, dataset split, image size, confidence threshold and evaluation command for each run.
-- Compare precision, recall, mAP@50 and mAP@50–95 together; do not rely on a single metric.
-- Inspect per-class results and confusion patterns to identify defects that are frequently missed or confused.
-- Preserve the baseline metrics as a reference when testing later model or data changes.
-
-The current five-epoch baseline is an initial experiment. Further training or threshold tuning should be reported as a new experiment with its own configuration and results, not retroactively mixed with the baseline.
+- **Current primary results:** clean filename-family-separated dataset, 60-epoch YOLO11n checkpoint, test split of 84 images and 341 defects.
+- **Historical baseline:** five epochs, original dataset split with subsequently discovered source-family overlap. Its metrics are retained only for context.
+- **Remaining limitations:** potential board-design-level leakage under different filenames, small test sample, misses in spur/spurious-copper classes, and limited performance at higher IoU thresholds.
+- **Reproducibility:** model weights and clean-split manifest are not yet published; the GitHub repo contains training/evaluation code, logged settings, summaries and plots.
