@@ -3,49 +3,91 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#07131b">
-  <meta name="description" content="Inspect PCB images for six manufacturing defect classes using a locally hosted YOLO11n model.">
-  <title>PCB Vision Inspector — AI Defect Analysis</title>
+  <meta name="theme-color" content="#f6f8fa">
+  <meta name="description" content="PCB Vision Inspector: an interactive YOLO11n inspection workspace for six printed circuit board defect classes.">
+  <title>Inspection workspace | PCB Vision Inspector</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
 </head>
 <body>
-  <div class="shell">
-    <aside class="sidebar">
-      <a class="brand" href="/" aria-label="PCB Vision Inspector home"><span class="mark">▦</span><span>PCB<span class="brand-accent">VISION</span><small>INSPECTOR PLATFORM</small></span></a>
-      <div class="side-section">WORKSPACE</div>
-      <nav aria-label="Main navigation"><a class="nav-link active" href="#workspace"><span>▤</span> Inspection workspace</a><a class="nav-link" href="#method"><span>◎</span> Model & methodology</a><a class="nav-link" target="_blank" rel="noopener noreferrer" href="https://github.com/CodeWithOmsai77/PCB-Vision-Inspector"><span>↗</span> Source repository</a></nav>
-      <div class="side-bottom"><div class="tech"><span class="pulse"></span><span id="model-status">Checking model…</span></div><p>YOLO11n · PyTorch<br>Research prototype · Phase 02</p></div>
-    </aside>
-    <main id="workspace">
-      <header class="topbar"><div class="breadcrumb">WORKSPACE <span>/</span> DEFECT INSPECTION</div><a class="github" href="https://github.com/CodeWithOmsai77/PCB-Vision-Inspector" target="_blank" rel="noopener noreferrer">GitHub ↗</a></header>
-      <div class="content">
-        <div class="heading"><div><div class="eyebrow"><span class="dot"></span> COMPUTER VISION / PCB QUALITY ANALYSIS</div><h1>Precision inspection.<br><em>Powered by intelligence.</em></h1><p class="subtitle">Upload a PCB image to identify potential manufacturing defects, review detection confidence, and export annotated results.</p></div><div class="model-pill">MODEL <strong>YOLO11n</strong><span>6 defect classes</span></div></div>
-        <div class="metrics">
-          <article class="metric"><span>TEST PRECISION</span><strong>93.04<small>%</small></strong><p>Clean-split evaluation</p></article>
-          <article class="metric"><span>TEST RECALL</span><strong>82.50<small>%</small></strong><p>84 held-out images</p></article>
-          <article class="metric"><span>TEST mAP@50</span><strong>89.25<small>%</small></strong><p>Object detection metric</p></article>
-          <article class="metric"><span>DETECTABLE CLASSES</span><strong>06</strong><p>PCB defect categories</p></article>
-        </div>
-        <section class="workspace-grid" aria-label="Inspection controls and results">
-          <div class="panel upload-panel"><div class="panel-top"><div><div class="section-label">01 / INPUT</div><h2>New inspection</h2></div><span class="soft-badge">IMAGE ANALYSIS</span></div>
-            <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Choose or drop a PCB image"><div class="upload-icon">⇧</div><strong>Drop your PCB image here</strong><p>or <span>browse files</span> from your device</p><small>JPG, PNG, WEBP · MAX 12 MB</small><input id="file-input" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
-            <div id="file-info" class="file-info" hidden><span id="file-name"></span><button id="clear-file" type="button" title="Remove file">×</button></div>
-            <div class="setting-row"><label for="confidence">Confidence threshold</label><output id="confidence-value" for="confidence">35%</output></div><input id="confidence" type="range" min="10" max="90" value="35" step="5"><div class="range-label"><span>More sensitive</span><span>More selective</span></div>
-            <button id="analyze" class="primary" type="button" disabled><span id="analyze-label">Select image to inspect</span><span>→</span></button>
-            <p id="error" class="error" role="alert" hidden></p>
-            <div class="privacy"><span>◇</span> Your image is processed by the configured inference server. Do not upload confidential designs to an untrusted deployment.</div>
-          </div>
-          <div class="panel results-panel"><div class="panel-top"><div><div class="section-label">02 / OUTPUT</div><h2>Inspection result</h2></div><span id="result-status" class="soft-badge">AWAITING INPUT</span></div>
-            <div id="empty-result" class="empty-result"><div class="scan-icon">⌗</div><h3>No inspection yet</h3><p>Your annotated image and detected defect breakdown will appear here after analysis.</p></div>
-            <div id="loading" class="loading" hidden><div class="spinner"></div><h3>Analyzing PCB image</h3><p>Running YOLO11n inference…</p></div>
-            <div id="result-body" hidden><div class="preview-frame"><img id="result-image" alt="PCB image with predicted defect bounding boxes"></div><div class="result-stats"><div><span>DETECTIONS</span><strong id="detection-count">0</strong></div><div><span>CLASSES FOUND</span><strong id="class-count">0</strong></div><div><span>IMAGE SIZE</span><strong id="image-size">—</strong></div></div><div class="result-actions"><button id="download-image" class="secondary" type="button">↓ Annotated PNG</button><button id="download-json" class="secondary" type="button">↓ JSON report</button></div><div class="detections-title">Detected regions</div><div id="detection-list" class="detection-list" aria-live="polite"></div></div>
-          </div>
-        </section>
-        <section id="method" class="method"><div class="section-label">03 / MODEL CONTEXT</div><h2>Six PCB defect categories</h2><div class="class-grid"><div><i class="swatch s1"></i>Missing hole</div><div><i class="swatch s2"></i>Mouse bite</div><div><i class="swatch s3"></i>Open circuit</div><div><i class="swatch s4"></i>Short</div><div><i class="swatch s5"></i>Spur</div><div><i class="swatch s6"></i>Spurious copper</div></div><p>The displayed metrics are from the cleaned, filename-family-separated held-out test split (84 images / 341 defects). Physical-board identity independence was not fully verified. Detections are model predictions, not certified manufacturing judgments.</p></section>
-        <footer>PCB VISION INSPECTOR <span>RESEARCH PROTOTYPE · NOT FOR SAFETY-CRITICAL QA</span><a href="https://github.com/CodeWithOmsai77/PCB-Vision-Inspector" target="_blank" rel="noopener noreferrer">DOCUMENTATION ↗</a></footer>
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="PCB Vision Inspector home">
+        <span class="brand-symbol" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect x="4" y="4" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.8"/><path d="M8 13h10M13 8v10" stroke="currentColor" stroke-width="1.8"/><circle cx="13" cy="13" r="3.2" fill="#fff" stroke="currentColor" stroke-width="1.8"/></svg></span>
+        <span class="brand-name">PCB <strong>VISION</strong><small>INSPECTOR</small></span>
+      </a>
+      <nav class="header-nav" aria-label="Primary"><a class="nav-current" href="#workspace">Workspace</a><a href="#model-info">Model details</a><a href="https://github.com/CodeWithOmsai77/PCB-Vision-Inspector" rel="noopener noreferrer" target="_blank">GitHub <span aria-hidden="true">↗</span></a></nav>
+      <div class="model-indicator" id="model-indicator" role="status"><span class="status-dot"></span><span id="model-status">Checking model</span></div>
+    </div>
+  </header>
+
+  <main id="workspace" class="container">
+    <section class="intro" aria-labelledby="page-title">
+      <div><div class="eyebrow"><span class="tiny-dot"></span> AI-ASSISTED VISUAL INSPECTION <span class="slash">/</span> WORKSPACE</div>
+        <h1 id="page-title">See the details.<br><span>Find the defects.</span></h1>
+        <p>Run trained YOLO11n inference on PCB images, investigate candidate defects, and export a precise inspection record.</p>
       </div>
-    </main>
-  </div>
-  <script src="/app.js" defer></script>
+      <div class="intro-aside"><span class="small-overline">ACTIVE MODEL</span><strong>YOLO11n</strong><span class="model-version">Clean-split checkpoint · 6 classes</span></div>
+    </section>
+
+    <section class="workspace-grid" aria-label="Inspection workflow">
+      <aside class="panel control-panel" aria-labelledby="input-title">
+        <div class="panel-heading"><div><div class="step">STEP 01 <span>/</span> INPUT</div><h2 id="input-title">Start an inspection</h2></div></div>
+        <div class="upload-zone" id="dropzone" role="button" tabindex="0" aria-label="Select or drop an image to inspect">
+          <div class="upload-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.3"/><path d="m4 17 5-5 4 3 4-4 4 5"/></svg></div>
+          <strong>Drop an image to inspect</strong><span>or <u>browse from device</u></span><small>JPG, PNG, WEBP · UP TO 12 MB</small>
+          <input id="file-input" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
+        </div>
+        <div class="picked-file" id="picked-file" hidden>
+          <img id="file-thumb" alt="Selected file thumbnail">
+          <div class="file-description"><strong id="file-name"></strong><span id="file-size"></span></div>
+          <button id="remove-file" type="button" class="icon-button" aria-label="Remove selected image" title="Remove image">×</button>
+        </div>
+        <button id="sample-btn" class="sample-btn" type="button"><span aria-hidden="true">◧</span> Use sample PCB image <span class="right-arrow" aria-hidden="true">↗</span></button>
+        <div class="horizontal-rule"></div>
+        <div class="control-label"><label for="confidence">Detection confidence</label><output id="confidence-value" for="confidence">35%</output></div>
+        <input id="confidence" type="range" min="10" max="90" value="35" step="5" aria-describedby="threshold-help">
+        <div class="range-captions"><span>Show more candidates</span><span>High confidence only</span></div>
+        <p id="threshold-help" class="hint">Threshold updates results instantly after the first analysis—no repeated model run needed.</p>
+        <button id="analyze" class="analyze-button" type="button" disabled>
+          <span id="analyze-label">Select an image to continue</span><span aria-hidden="true">→</span>
+        </button>
+        <div class="alert" id="error" role="alert" hidden></div>
+        <div class="input-footer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3 8 4v5c0 5-4 8-8 9-4-1-8-4-8-9V7z"/><path d="m9 12 2 2 4-4"/></svg><span>Images are processed by your local inference server. Model output is advisory, not a manufacturing pass/fail certification.</span></div>
+      </aside>
+
+      <section class="panel viewer-panel" aria-labelledby="viewer-title">
+        <div class="viewer-heading"><div><div class="step">STEP 02 <span>/</span> ANALYSIS</div><h2 id="viewer-title">Inspection canvas</h2></div><span id="result-status" class="status-chip">No analysis yet</span></div>
+        <div id="image-stage" class="image-stage">
+          <div id="empty-result" class="stage-message"><div class="stage-emblem" aria-hidden="true"><svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="8" width="34" height="32" rx="5"/><path d="M14 18h9v10h11M12 32h15M27 14h7"/><circle cx="23" cy="18" r="2.5" fill="currentColor"/><circle cx="34" cy="28" r="2.5" fill="currentColor"/></svg></div><strong>Your inspection appears here</strong><p>Add a PCB image and run analysis to reveal defects with precise, interactive overlays.</p><span class="stage-note">SUPPORTED · 6 PCB DEFECT CLASSES</span></div>
+          <div id="loading" class="stage-message" hidden><div class="loading-ring" aria-hidden="true"></div><strong>Inspecting image</strong><p>Running YOLO11n to identify defect candidates…</p></div>
+          <div id="image-content" class="image-content" hidden>
+            <div id="image-surface" class="image-surface"><img id="board-image" alt="PCB inspection image"><svg id="boxes-overlay" class="boxes-overlay" xmlns="http://www.w3.org/2000/svg" aria-label="Detected defect bounding boxes" role="img"></svg></div>
+          </div>
+          <span id="image-watermark" class="image-watermark" hidden>AI-assisted detection · review visually</span>
+        </div>
+        <div class="viewer-toolbar">
+          <label class="switch-label"><input type="checkbox" id="show-boxes" checked><span class="toggle-track" aria-hidden="true"></span><span>Detection overlays</span></label>
+          <div class="toolbar-spacer"></div>
+          <button id="zoom-toggle" class="toolbar-button" type="button" disabled aria-pressed="false" title="Zoom into inspection image">Zoom 1×</button>
+          <button id="fullscreen" class="toolbar-button" type="button" disabled title="Full-screen inspection">Full screen <span aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+    </section>
+
+    <section id="report" class="report-panel" aria-labelledby="report-heading">
+      <div class="report-heading"><div><div class="step">STEP 03 <span>/</span> REVIEW</div><h2 id="report-heading">Inspection report</h2><p>Results update as you adjust the confidence threshold.</p></div><div class="report-actions"><button id="download-image" class="secondary-button" type="button" disabled>↓ Export annotated PNG</button><button id="download-json" class="secondary-button" type="button" disabled>↓ Export JSON</button></div></div>
+      <div class="stats-grid"><div class="stat-item"><span>VISIBLE DEFECTS</span><strong id="detection-count">—</strong><small>Above selected confidence</small></div><div class="stat-item"><span>DEFECT CLASSES</span><strong id="class-count">—</strong><small>Of 6 supported categories</small></div><div class="stat-item"><span>MODEL INFERENCE</span><strong id="inference-time">—</strong><small>Local prediction time</small></div><div class="stat-item"><span>ANALYZED IMAGE</span><strong id="image-size">—</strong><small>Size used for inference</small></div></div>
+      <div class="report-bottom"><div><h3>Detected regions</h3><p class="report-help">Select a region to highlight its location on the image.</p></div><div id="detection-list" class="detection-list" aria-live="polite"><p class="quiet">Run an inspection to view detected regions.</p></div></div>
+    </section>
+
+    <section id="model-info" class="context-panel" aria-labelledby="context-heading">
+      <div class="context-heading"><div><span class="step">RESEARCH CONTEXT</span><h2 id="context-heading">Model performance & supported defects</h2></div><a target="_blank" rel="noopener noreferrer" href="https://github.com/CodeWithOmsai77/PCB-Vision-Inspector#-clean-split-results">Read evaluation ↗</a></div>
+      <div class="context-columns"><div class="class-legend"><span class="micro-heading">SUPPORTED DEFECT CLASSES</span><div class="legend-grid"><span><i class="swatch c0"></i>Missing hole</span><span><i class="swatch c1"></i>Mouse bite</span><span><i class="swatch c2"></i>Open circuit</span><span><i class="swatch c3"></i>Short</span><span><i class="swatch c4"></i>Spur</span><span><i class="swatch c5"></i>Spurious copper</span></div></div><div class="model-evaluation"><span class="micro-heading">HELD-OUT TEST SET · 84 IMAGES</span><div class="evaluation-grid"><div><span>Precision</span><strong>93.04%</strong></div><div><span>Recall</span><strong>82.50%</strong></div><div><span>mAP@50</span><strong>89.25%</strong></div><div><span>mAP@50–95</span><strong>44.82%</strong></div></div></div></div>
+      <p class="limitation">Results are object-detection metrics, not classification accuracy. The training/test split was separated by filename family, but independence between photographs of the same physical PCB design was not fully established. A zero-detection result does not prove a defect-free board.</p>
+    </section>
+    <footer class="site-footer"><span>© PCB VISION INSPECTOR · PHASE 02</span><span>Experimental decision-support tool</span><a href="https://github.com/CodeWithOmsai77/PCB-Vision-Inspector" rel="noopener noreferrer" target="_blank">Source code ↗</a></footer>
+  </main>
 </body>
 </html>
