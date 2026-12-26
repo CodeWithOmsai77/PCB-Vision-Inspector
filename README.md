@@ -251,6 +251,43 @@ The following are saved model prediction outputs from the Phase 01 experiments. 
   </table>
 </div>
 
+## 🧪 Phase 02 — Website Testing Evidence
+
+The following screenshots were converted from the three-page **Testing.pdf** captured on **26 December 2026** during a local inspection run of the Phase 02 FastAPI + YOLO11n application. They demonstrate the interface, annotated predictions, and report generation.
+
+**Observed test run:** Uploaded `SC.jpg` at a **35% confidence threshold**. The application displayed **four predictions of the “Short” defect class** with confidence scores **79%, 74%, 59%, and 52%**. Reported model inference time was **166 ms** for the processed **1316 × 1337** image. These values are from this particular screenshot, not a reproducible latency benchmark or independently verified ground truth.
+
+<div align="center">
+
+### Annotated inspection canvas · Page 2
+
+<a href="docs/testing/phase02-testing-page-2.webp"><img src="docs/testing/phase02-testing-page-2.webp" alt="Phase 02 website test page 2 showing PCB inspection canvas with four Short defect predictions and colored bounding boxes" width="690" /></a>
+
+<sub>Actual local browser screenshot · bounding boxes and predicted confidence labels (click for full-size)</sub>
+
+### Upload workflow and inspection report · Pages 1 and 3
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/testing/phase02-testing-page-1.webp"><img src="docs/testing/phase02-testing-page-1.webp" alt="Phase 02 website test page 1 showing the input workflow, selected SC.jpg image, 35 percent threshold, and model-available status" width="360" /></a>
+      <br/><sub>Page 1 — Upload interface and model status</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/testing/phase02-testing-page-3.webp"><img src="docs/testing/phase02-testing-page-3.webp" alt="Phase 02 website test page 3 showing four Short candidate detections, their confidence scores, model timing, and evaluation context" width="360" /></a>
+      <br/><sub>Page 3 — Inspection report and candidate list</sub>
+    </td>
+  </tr>
+</table>
+
+</div>
+
+> **Testing scope:** These images document one successful local end-to-end inference session. They do **not** establish that all four predicted boxes match independently annotated defects, nor that the model generalizes to unfamiliar PCB designs. For measured detection performance, use the [held-out test evaluation](#-clean-split-results).
+
+[Browse all testing screenshots](docs/testing/) · [Phase 02 setup and automated tests](phase2/README.md)
+
+---
+
 ## 🗂️ Repository Structure
 
 ```text
