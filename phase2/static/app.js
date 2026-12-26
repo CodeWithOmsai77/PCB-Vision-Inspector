@@ -185,7 +185,7 @@ els.drop.addEventListener("drop", (event) => {
   selectFile(event.dataTransfer?.files?.[0]);
 });
 window.addEventListener("dragover", (event) => {
-  if (event.dataTransfer?.types?.includes("Files")) event.preventDefault();
+  if (Array.from(event.dataTransfer?.types || []).includes("Files")) event.preventDefault();
 });
 window.addEventListener("drop", (event) => {
   if (event.dataTransfer?.files?.length) event.preventDefault();

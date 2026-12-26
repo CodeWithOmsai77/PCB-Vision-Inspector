@@ -21,7 +21,7 @@ An experimental computer-vision system that detects and localizes six categories
 ---
 
 
-> **Phase 02 — Interactive PCB Inspection Web App:** The responsive FastAPI + YOLO11n inspection application is now implemented in [`phase2/`](phase2/README.md). Features include image upload, adjustable confidence threshold, bounding-box visualization, detection table, annotated PNG download and JSON report. **Local runtime requires your own `best.pt` checkpoint; the web app is not yet publicly deployed.** [Launch instructions](phase2/README.md). No GitHub Release or hosted demo URL has been published yet.
+> **Phase 02 · Interactive PCB Inspection (v0.3):** Redesigned [local FastAPI + YOLO11n web app](phase2/README.md) with large interactive image canvas, instant threshold filtering, sample image loading, defect selection, zoom/full-screen review, and threshold-accurate PNG/JSON export. Requires local `best.pt` checkpoint. **Not deployed publicly; no hosted demo or GitHub Release is available.** [Local launch and test instructions](phase2/README.md).
 
 ## 🔍 Project Overview
 
