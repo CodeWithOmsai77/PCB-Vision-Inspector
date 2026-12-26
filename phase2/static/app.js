@@ -235,7 +235,7 @@ function drawBoxes(detections) {
   els.overlay.setAttribute("viewBox", "0 0 " + analysis.width + " " + analysis.height);
   els.overlay.setAttribute("preserveAspectRatio", "none");
   const size = Math.min(analysis.width, analysis.height);
-  const fontsize = Math.max(24, Math.round(size / 30));
+  const fontsize = Math.min(40, Math.max(11, Math.round(size / 30)));
   const boxHeight = Math.round(fontsize * 1.65);
   const minX = (n) => Math.max(0, Math.min(n, analysis.width));
 
@@ -454,7 +454,7 @@ function renderExportCanvas() {
     throw new Error("Inspection image has not finished loading.");
   }
   ctx.drawImage(els.image, 0, 0, analysis.width, analysis.height);
-  const fontsize = Math.max(20, Math.round(Math.min(analysis.width, analysis.height) / 30));
+  const fontsize = Math.min(40, Math.max(11, Math.round(Math.min(analysis.width, analysis.height) / 30)));
   const lineWidth = Math.max(3, Math.round(Math.min(analysis.width, analysis.height) / 260));
   const barHeight = Math.ceil(fontsize * 1.6);
   ctx.font = "bold " + fontsize + "px Arial, sans-serif";
