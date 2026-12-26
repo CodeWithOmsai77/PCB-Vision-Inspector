@@ -78,6 +78,9 @@ def test_inspection_ui(monkeypatch, tmp_path):
         expect(page.locator("#result-status")).to_have_text("Analysis complete")
         expect(page.locator(".detection-row")).to_have_count(1)
         expect(page.locator("#detection-count")).to_have_text("1")
+        assert page.locator("#board-image").evaluate(
+            "(e) => e.getBoundingClientRect().width"
+        ) > 400, "Viewer fails to scale small PCB images to available space."
         page.locator("#confidence").evaluate(
             "(e) => { e.value='10'; e.dispatchEvent(new Event('input', {bubbles:true})); }"
         )

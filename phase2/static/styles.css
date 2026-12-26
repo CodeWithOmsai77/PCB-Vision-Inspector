@@ -12,3 +12,12 @@
 @media(max-width:650px){.app-header{height:auto}.header-inner{padding:13px 18px;flex-wrap:wrap;row-gap:12px;justify-content:space-between}.brand-symbol{width:38px;height:38px}.brand-name{font-size:14px}.brand-name small{font-size:8px}.header-nav{order:3;width:100%;height:37px;justify-content:space-around;gap:10px;border-top:1px solid var(--line)}.header-nav a{font-size:11px}.header-nav a.nav-current:after{bottom:-3px}.model-indicator{padding:8px 10px;font-size:10px}.container{padding:26px 15px 0}.intro{display:block;margin-bottom:25px}.intro h1{font-size:36px;letter-spacing:-1.8px}.intro p{font-size:13px}.intro-aside{margin-top:19px;padding:12px 16px;width:max-content;min-width:0}.intro-aside strong{font-size:17px}.panel,.report-panel,.context-panel{border-radius:12px}.control-panel,.viewer-panel,.report-panel,.context-panel{padding:18px}.image-stage{height:340px;min-height:340px}.image-surface img{max-height:320px}.viewer-toolbar{height:auto;padding-top:12px}.toolbar-button{font-size:10px}.report-heading{align-items:flex-start;flex-direction:column}.report-actions{width:100%}.report-actions button{flex:1}.stats-grid{grid-template-columns:repeat(2,1fr)}.stat-item{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:15px}.stat-item:nth-child(2){border-right:0}.stat-item:nth-child(n+3){border-bottom:0}.stat-item strong{font-size:23px}.context-columns{grid-template-columns:1fr}.evaluation-grid{grid-template-columns:repeat(4,1fr);gap:6px}.evaluation-grid strong{font-size:15px}.site-footer{flex-wrap:wrap;font-size:9px}.viewer-heading h2,.panel h2{font-size:18px}.stage-message p{font-size:11px}}
 @media(max-width:420px){.model-indicator{max-width:160px;white-space:normal}.evaluation-grid{grid-template-columns:repeat(2,1fr)}.report-actions{flex-direction:column}.toolbar-spacer{flex-basis:100%;height:0}.image-stage{height:300px;min-height:300px}.image-surface img{max-height:280px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Viewer refinement: fill available inspection space without distorting images. */
+.viewer-panel{min-height:0}
+.image-stage{height:auto;flex:1;min-height:482px}
+.image-surface{max-height:none}
+.image-surface img{width:100%;height:auto;max-width:none;max-height:none}
+@media(max-width:1190px){.image-stage{height:auto;min-height:455px}}
+@media(max-width:650px){.image-stage{height:340px;min-height:340px;flex:none}}
+@media(max-width:420px){.image-stage{height:300px;min-height:300px;flex:none}}

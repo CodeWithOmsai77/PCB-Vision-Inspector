@@ -218,6 +218,18 @@ function svgElement(tag, attrs = {}) {
   return el;
 }
 
+function fitImageToStage() {
+  if (!analysis) return;
+  const availableW = Math.max(120, els.stage.clientWidth - 24);
+  const availableH = Math.max(110, els.stage.clientHeight - 24);
+  const fitScale = Math.min(availableW / analysis.width, availableH / analysis.height);
+  const zoomed = els.imageContent.classList.contains("zoomed");
+  const displayW = Math.max(1, Math.round(analysis.width * fitScale * (zoomed ? 1.7 : 1)));
+  els.surface.style.width = displayW + "px";
+}
+
+window.addEventListener("resize", fitImageToStage);
+
 function drawBoxes(detections) {
   els.overlay.replaceChildren();
   els.overlay.setAttribute("viewBox", "0 0 " + analysis.width + " " + analysis.height);
@@ -382,6 +394,7 @@ els.analyze.addEventListener("click", async () => {
     els.empty.hidden = true;
     els.loading.hidden = true;
     els.imageContent.hidden = false;
+    fitImageToStage();
     els.watermark.hidden = false;
     els.zoom.disabled = false;
     els.fullscreen.disabled = false;
@@ -410,6 +423,7 @@ els.zoom.addEventListener("click", () => {
   const zoomed = els.imageContent.classList.toggle("zoomed");
   els.zoom.textContent = zoomed ? "Zoom 1.7×" : "Zoom 1×";
   els.zoom.setAttribute("aria-pressed", String(zoomed));
+  fitImageToStage();
 });
 els.fullscreen.addEventListener("click", async () => {
   try {
