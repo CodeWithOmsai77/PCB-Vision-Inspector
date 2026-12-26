@@ -23,6 +23,16 @@ An experimental computer-vision system that detects and localizes six categories
 
 > **Phase 02 · Interactive PCB Inspection (v0.3):** Redesigned [local FastAPI + YOLO11n web app](phase2/README.md) with large interactive image canvas, instant threshold filtering, sample image loading, defect selection, zoom/full-screen review, and threshold-accurate PNG/JSON export. Requires local `best.pt` checkpoint. **Not deployed publicly; no hosted demo or GitHub Release is available.** [Local launch and test instructions](phase2/README.md).
 
+## Public deployment
+
+The Phase 02 frontend is prepared for **GitHub Pages**, and the Python inference backend is prepared for a **separate Docker host**. Publishing the frontend alone does **not** enable AI predictions. A production-ready model service requires the locally trained `best.pt` checkpoint and a connected hosting account.
+
+- [GitHub Pages deployment workflow](.github/workflows/publish-pages.yml)
+- [Render backend configuration](render.yaml)
+- [Detailed deployment instructions](deployment/README.md)
+
+The potential GitHub Pages URL is `https://codewithomsai77.github.io/PCB-Vision-Inspector/`; use it only after GitHub Pages reports a successful deployment. The hosted demo is not considered functional until image upload and real YOLO11n inference have both been tested.
+
 ## 🔍 Project Overview
 
 A solder bridge, a broken trace, or a missing hole can compromise a printed circuit board. Detecting these defects reliably is an important part of PCB quality inspection.

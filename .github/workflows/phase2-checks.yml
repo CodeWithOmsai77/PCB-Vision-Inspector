@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - "phase2/**"
+      - "deployment/**"
+      - "render.yaml"
       - ".github/workflows/phase2-checks.yml"
   pull_request:
     paths:
@@ -29,7 +31,7 @@ jobs:
       - name: Install Chromium for UI smoke tests
         run: python -m playwright install --with-deps chromium
       - name: Check Python syntax
-        run: python -m compileall -q phase2
+        run: python -m compileall -q phase2 deployment deployment
       - name: Check frontend JavaScript syntax
         run: node --check phase2/static/app.js
       - name: Run API and browser regression suite

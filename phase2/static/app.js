@@ -2,6 +2,20 @@
 
 const $ = (id) => document.getElementById(id);
 const svgNs = "http://www.w3.org/2000/svg";
+// GitHub Pages provides a static frontend only. A configured HTTPS API is required
+// for real inference; never silently substitute synthetic predictions.
+const configuredApi = document.querySelector('meta[name="pcb-api-base"]')?.content.trim() || "";
+const onGithubPages = window.location.hostname.endsWith(".github.io");
+const API_BASE = configuredApi
+  ? (/^https:\/\/[^\s/]+(?:\:\d+)?$/.test(configuredApi) ? configuredApi.replace(/\/$/, "") : null)
+  : (onGithubPages ? null : "");
+function apiUrl(path) {
+  if (API_BASE === null) throw new Error(
+    "Inference backend is not configured. The website is online, but AI detection requires a deployed Python API."
+  );
+  return API_BASE + path;
+}
+
 const supported = new Set(["image/png", "image/jpeg", "image/webp"]);
 const maxFileBytes = 12 * 1024 * 1024;
 const classColors = ["#059669", "#2563eb", "#d97706", "#e11d48", "#7c3aed", "#0891b2"];
@@ -71,7 +85,7 @@ function updateAction() {
   els.analyzeLabel.textContent = running
     ? "Running inference…"
     : modelAvailable === false
-      ? "Model checkpoint unavailable"
+      ? (API_BASE === null ? "Cloud inference not connected" : "Inference backend unavailable")
       : currentFile
         ? "Analyze PCB image"
         : "Select an image to continue";
@@ -195,7 +209,7 @@ els.sample.addEventListener("click", async () => {
   els.sample.disabled = true;
   message();
   try {
-    const res = await fetch("/api/sample/missing-hole", {cache: "no-store"});
+    const res = await fetch(apiUrl("/api/sample/missing-hole"), {cache: "no-store"});
     if (!res.ok) throw new Error("Bundled sample not found. Select a test-set image from your dataset.");
     const blob = await res.blob();
     selectFile(new File([blob], "sample_missing_hole.jpg", {type: "image/jpeg"}));
@@ -340,19 +354,27 @@ els.showBoxes.addEventListener("change", () => {
 });
 
 async function checkHealth() {
+  if (API_BASE === null) {
+    modelAvailable = false;
+    els.modelStatus.textContent = "Backend setup required";
+    els.modelIndicator.classList.add("offline");
+    message("The public interface is ready. Live AI predictions require a cloud Python service and your trained best.pt checkpoint.");
+    updateAction();
+    return;
+  }
   try {
-    const response = await fetch("/api/health", {cache: "no-store"});
+    const response = await fetch(apiUrl("/api/health"), {cache: "no-store"});
     if (!response.ok) throw new Error("unavailable");
     const info = await response.json();
     modelAvailable = info.model_available === true;
     els.modelStatus.textContent = modelAvailable ? "Local model available" : "Checkpoint missing";
     els.modelIndicator.classList.toggle("offline", !modelAvailable);
-    if (!modelAvailable) message("Trained checkpoint not found. Check PCB_MODEL_PATH and restart the server.");
+    if (!modelAvailable) message("The inference service is online but its trained model checkpoint is missing.");
   } catch {
     modelAvailable = false;
     els.modelStatus.textContent = "Server unavailable";
     els.modelIndicator.classList.add("offline");
-    message("Cannot reach the local inference service. Verify Uvicorn is running.");
+    message("Cannot reach the inference service. If this is a cloud deployment, check backend status and CORS settings.");
   }
   updateAction();
 }
@@ -376,7 +398,7 @@ els.analyze.addEventListener("click", async () => {
   data.append("file", fileAtStart);
 
   try {
-    const response = await fetch("/api/predict", {
+    const response = await fetch(apiUrl("/api/predict"), {
       method: "POST", body: data, signal: activeController.signal, cache: "no-store"
     });
     let result;

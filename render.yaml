@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: pcb-vision-inspector-api
+    runtime: docker
+    plan: standard
+    dockerfilePath: ./deployment/backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/ready
+    envVars:
+      - key: PCB_MODEL_URL
+        sync: false
+      - key: PCB_MODEL_SHA256
+        sync: false
+      - key: PCB_MODEL_TOKEN
+        sync: false
+      - key: PCB_MODEL_PATH
+        value: /app/model/best.pt
+      - key: PCB_ALLOWED_ORIGINS
+        value: https://codewithomsai77.github.io
+      - key: PCB_PUBLIC
+        value: "1"
+      - key: PCB_RATE_LIMIT_PER_MINUTE
+        value: "6"
+      - key: PYTHONUNBUFFERED
+        value: "1"

@@ -14,8 +14,9 @@ import time
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, Response, UploadFile
+from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
 from fastapi.concurrency import run_in_threadpool
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, RedirectResponse
 from PIL import Image, ImageOps, UnidentifiedImageError
 
@@ -50,6 +51,14 @@ SAMPLES = {
 # guaranteed to be thread-safe in every Ultralytics/backend configuration.
 _MODEL_LOCK = threading.Lock()
 Image.MAX_IMAGE_PIXELS = MAX_PIXELS
+_ALLOWED_ORIGINS = [origin.strip().rstrip("/") for origin in
+                    os.getenv("PCB_ALLOWED_ORIGINS", "https://codewithomsai77.github.io").split(",")
+                    if origin.strip()]
+_RATE_LOCK = threading.Lock()
+_CALL_TIMES: dict[str, list[float]] = {}
+_PUBLIC_RATE_LIMIT = int(os.getenv("PCB_RATE_LIMIT_PER_MINUTE", "6"))
+_INFERENCE_SLOT = threading.BoundedSemaphore(1)
+
 
 app = FastAPI(
     title="PCB Vision Inspector API",
@@ -57,6 +66,35 @@ app = FastAPI(
     docs_url="/api/docs",
     redoc_url=None,
 )
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_ALLOWED_ORIGINS,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+    allow_credentials=False,
+)
+
+
+def check_public_rate(request: Request):
+    if os.getenv("PCB_PUBLIC", "0") != "1":
+        return
+    address = request.client.host if request.client else "unknown"
+    now = time.monotonic()
+    with _RATE_LOCK:
+        # Remove inactive entries to avoid retaining old IP keys.
+        if len(_CALL_TIMES) > 1000:
+            for key in list(_CALL_TIMES):
+                _CALL_TIMES[key] = [t for t in _CALL_TIMES[key] if now - t < 60]
+                if not _CALL_TIMES[key]:
+                    del _CALL_TIMES[key]
+        recent = [t for t in _CALL_TIMES.get(address, []) if now - t < 60]
+        if len(recent) >= _PUBLIC_RATE_LIMIT:
+            raise HTTPException(
+                status_code=429,
+                detail="Rate limit reached. Try again in one minute."
+            )
+        recent.append(now)
+        _CALL_TIMES[address] = recent
 
 
 @lru_cache(maxsize=1)
@@ -108,6 +146,13 @@ def health(response: Response):
         "model_name": MODEL_PATH.name,
         "model_loaded": load_model.cache_info().currsize > 0,
     }
+
+
+@app.get("/api/ready")
+def readiness():
+    if not MODEL_PATH.is_file():
+        raise HTTPException(status_code=503, detail="Model checkpoint is missing.")
+    return {"status": "ready"}
 
 
 @app.get("/api/samples")
@@ -202,8 +247,9 @@ def infer(image: Image.Image) -> tuple[list[dict], int]:
 
 
 @app.post("/api/predict")
-async def predict(file: UploadFile = File(...)):
-    # UI and API are intended for local/trusted use, not anonymous public deployment.
+async def predict(request: Request, file: UploadFile = File(...)):
+    check_public_rate(request)
+    # Public instances are constrained by per-IP best-effort rate limiting and a single inference slot.
     if file.content_type not in ("image/png", "image/jpeg", "image/webp"):
         raise HTTPException(status_code=415, detail="Upload a PNG, JPG, or WebP file.")
     data = await file.read(MAX_BYTES + 1)
@@ -214,6 +260,8 @@ async def predict(file: UploadFile = File(...)):
         raise HTTPException(status_code=413, detail="File exceeds the 12 MB limit.")
 
     image, original_size = await run_in_threadpool(decode_image, data)
+    if not _INFERENCE_SLOT.acquire(blocking=False):
+        raise HTTPException(status_code=429, detail="Inspector is busy; retry shortly.")
     try:
         detections, elapsed_ms = await run_in_threadpool(infer, image)
     except FileNotFoundError as exc:
@@ -227,6 +275,8 @@ async def predict(file: UploadFile = File(...)):
             status_code=500,
             detail="Model inference failed. Check the PowerShell server log.",
         ) from exc
+    finally:
+        _INFERENCE_SLOT.release()
 
     # Lightweight preview matches the exact pixels/coordinates used by the model.
     # The browser renders interactive boxes and exports a labeled PNG itself.
