@@ -367,7 +367,7 @@ async function checkHealth() {
     if (!response.ok) throw new Error("unavailable");
     const info = await response.json();
     modelAvailable = info.model_available === true;
-    els.modelStatus.textContent = modelAvailable ? "Local model available" : "Checkpoint missing";
+    els.modelStatus.textContent = modelAvailable ? "AI model connected" : "Checkpoint missing";
     els.modelIndicator.classList.toggle("offline", !modelAvailable);
     if (!modelAvailable) message("The inference service is online but its trained model checkpoint is missing.");
   } catch {
