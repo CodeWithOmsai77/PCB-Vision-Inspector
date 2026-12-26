@@ -249,7 +249,7 @@ def infer(image: Image.Image) -> tuple[list[dict], int]:
 @app.post("/api/predict")
 async def predict(request: Request, file: UploadFile = File(...)):
     check_public_rate(request)
-    # UI and API are intended for local/trusted use, not anonymous public deployment.
+    # Public instances are constrained by per-IP best-effort rate limiting and a single inference slot.
     if file.content_type not in ("image/png", "image/jpeg", "image/webp"):
         raise HTTPException(status_code=415, detail="Upload a PNG, JPG, or WebP file.")
     data = await file.read(MAX_BYTES + 1)
