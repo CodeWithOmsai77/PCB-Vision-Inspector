@@ -10,6 +10,8 @@
   <img src="https://img.shields.io/badge/Task-Object%20Detection-2563EB?style=for-the-badge" alt="Object detection" />
 </p>
 
+[**Open Live Website — PCB Vision Inspector**](https://codewithomsai77.github.io/PCB-Vision-Inspector/)
+
 **Small PCB defects. Big manufacturing consequences.**
 
 An experimental computer-vision system that detects and localizes six categories of printed circuit board defects using a YOLO11n object-detection model.
@@ -21,17 +23,35 @@ An experimental computer-vision system that detects and localizes six categories
 ---
 
 
-> **Phase 02 · Interactive PCB Inspection (v0.3):** Redesigned [local FastAPI + YOLO11n web app](phase2/README.md) with large interactive image canvas, instant threshold filtering, sample image loading, defect selection, zoom/full-screen review, and threshold-accurate PNG/JSON export. Requires local `best.pt` checkpoint. **Not deployed publicly; no hosted demo or GitHub Release is available.** [Local launch and test instructions](phase2/README.md).
+> **Phase 02 · Live PCB Inspector:** [Open the interactive website](https://codewithomsai77.github.io/PCB-Vision-Inspector/). The static frontend is hosted on GitHub Pages. AI detection uses your trained `best.pt` on the Windows laptop through FastAPI and Tailscale Funnel. **The website stays online when the laptop is off, but AI inference is available only while both local processes are running.** The project remains experimental, not a manufacturing certification tool.
 
-## Public deployment
+## Live website
 
-The Phase 02 frontend is prepared for **GitHub Pages**, and the Python inference backend is prepared for a **separate Docker host**. Publishing the frontend alone does **not** enable AI predictions. A production-ready model service requires the locally trained `best.pt` checkpoint and a connected hosting account.
+[**Launch PCB Vision Inspector**](https://codewithomsai77.github.io/PCB-Vision-Inspector/)
 
-- [GitHub Pages deployment workflow](.github/workflows/publish-pages.yml)
-- [Render backend configuration](render.yaml)
-- [Detailed deployment instructions](deployment/README.md)
+**To enable AI detection whenever you turn on your laptop:**
 
-The potential GitHub Pages URL is `https://codewithomsai77.github.io/PCB-Vision-Inspector/`; use it only after GitHub Pages reports a successful deployment. The hosted demo is not considered functional until image upload and real YOLO11n inference have both been tested.
+1. Connect Tailscale and open a first PowerShell terminal.
+2. Start the FastAPI model server:
+
+```powershell
+cd "D:\Programming Languages\PYTHON\PCB Vision Inspector"
+.\.venv\Scripts\Activate.ps1
+$env:PCB_PUBLIC = "1"
+python -m uvicorn phase2.app:app --host 127.0.0.1 --port 8000
+```
+
+3. In a **second PowerShell terminal**, make that running server publicly accessible:
+
+```powershell
+& "C:\Program Files\Tailscale\tailscale.exe" funnel 8000
+```
+
+4. Keep **both terminal windows open** and your laptop awake while visitors use AI detection. Then open the [website](https://codewithomsai77.github.io/PCB-Vision-Inspector/) and confirm **AI model connected** before uploading a test PCB image.
+
+The expected HTTPS backend endpoint is `https://omsai.tail55d6e2.ts.net`. If Tailscale changes that address, you must update the GitHub Pages backend URL as well. Public Funnel access allows anyone with the address to submit requests; do not use sensitive images and disable Funnel when not needed.
+
+**Deployment resources:** [Pages publishing workflow](.github/workflows/publish-pages.yml) · [Phase 02 implementation and local tests](phase2/README.md) · [Optional cloud deployment guide](deployment/README.md).
 
 ## 🔍 Project Overview
 
