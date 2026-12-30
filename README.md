@@ -51,7 +51,7 @@ python -m uvicorn phase2.app:app --host 127.0.0.1 --port 8000
 
 The expected HTTPS backend endpoint is `https://omsai.tail55d6e2.ts.net`. If Tailscale changes that address, you must update the GitHub Pages backend URL as well. Public Funnel access allows anyone with the address to submit requests; do not use sensitive images and disable Funnel when not needed.
 
-**Deployment resources:** [Pages publishing workflow](.github/workflows/publish-pages.yml) · [Phase 02 implementation and local tests](phase2/README.md) · [Optional cloud deployment guide](deployment/README.md).
+**Deployment resources:** [Live website startup/shutdown guide](README_LIVE_WEBSITE.md) · [Pages publishing workflow](.github/workflows/publish-pages.yml) · [Phase 02 implementation and local tests](phase2/README.md) · [Optional cloud deployment guide](deployment/README.md).
 
 ## 🔍 Project Overview
 
@@ -427,14 +427,17 @@ The sample confidence threshold (`0.10`) is exploratory, not production validate
 - [ ] Audit cross-filename overlap between photos of the same physical PCB design
 - [ ] Publish split-generation script and exact file manifest for full reproducibility
 
-### Phase 02 — PCB inspection application <sub>Planned</sub>
+### Phase 02 — PCB inspection application <sub>Local application implemented; public frontend online</sub>
 
-- [ ] Build an interactive Streamlit web interface
-- [ ] Upload PCB images and display predicted bounding boxes, defect classes and confidences
-- [ ] Add confidence adjustment and annotated-image download
-- [ ] Add batch inspection and inspection history
-- [ ] Generate downloadable inspection reports
-- [ ] Validate the detector on additional independently sourced PCB photographs
+- [x] Build the FastAPI backend and responsive browser interface (not Streamlit).
+- [x] Upload images and inspect YOLO defect bounding boxes, classes and confidences.
+- [x] Adjust the display threshold and export annotated PNG and JSON results.
+- [x] Publish the static frontend through GitHub Pages; support optional laptop-hosted inference using Tailscale Funnel.
+- [ ] Implement batch inspection and persistent inspection history.
+- [ ] Validate on additional independently sourced PCB photographs.
+- [ ] Deploy an independently hosted, secured, always-on inference backend.
+
+**Availability:** The GitHub Pages interface stays available, but AI inference requires the local model server and Funnel to be running. See [live website instructions](README_LIVE_WEBSITE.md) and [Phase 02 setup](phase2/README.md).
 
 ## 🧰 Tech Stack
 
@@ -457,11 +460,11 @@ The sample confidence threshold (`0.10`) is exploratory, not production validate
 
 <div align="center">
 
-**PCB Vision Inspector · Phase 01**
+**PCB Vision Inspector · Phase 01 + Phase 02**
 
 *From PCB images to AI-assisted defect detection.*
 
-<sub>Phase 02: Building the interactive inspection application.</sub>
+<sub>Phase 02: Interactive local inference implemented; public frontend requires a running backend for predictions.</sub>
 
 </div>
 
