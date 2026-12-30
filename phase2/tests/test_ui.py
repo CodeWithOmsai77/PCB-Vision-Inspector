@@ -67,7 +67,7 @@ def test_inspection_ui(monkeypatch, tmp_path):
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(url, wait_until="networkidle")
-        expect(page.locator("#model-status")).to_have_text("Local model available")
+        expect(page.locator("#model-status")).to_have_text("AI model connected")
         expect(page.locator("#analyze")).to_be_disabled()
         page.locator("#file-input").set_input_files({
             "name": "sample_board.png", "mimeType": "image/png",
